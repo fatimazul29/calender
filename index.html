@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TaskCal — Smart Calendar Planner</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+</head>
+<body>
+
+  <!-- ══════════ TOP NAVBAR ══════════ -->
+  <header class="navbar">
+    <div class="nav-brand">
+      <div class="nav-logo"><i class="fa-solid fa-calendar-check"></i></div>
+      <span class="nav-title">TaskCal</span>
+    </div>
+    <div class="nav-actions">
+      <button class="btn-add-task" id="btnOpenModal">
+        <i class="fa-solid fa-plus"></i>
+        <span>New Task</span>
+      </button>
+      <button class="btn-menu-toggle" id="btnMenuToggle" aria-label="Toggle menu">
+        <i class="fa-solid fa-bars"></i>
+      </button>
+    </div>
+  </header>
+
+  <!-- ══════════ MAIN LAYOUT ══════════ -->
+  <main class="app-layout">
+
+    <!-- ── SIDEBAR ── -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <h2 class="sidebar-title">My Tasks</h2>
+        <span class="task-count-badge" id="totalCount">0</span>
+      </div>
+
+      <!-- Stats Row -->
+      <div class="stats-row">
+        <div class="stat-card stat-pending">
+          <div class="stat-icon"><i class="fa-regular fa-clock"></i></div>
+          <div class="stat-info">
+            <span class="stat-num" id="pendingCount">0</span>
+            <span class="stat-label">Pending</span>
+          </div>
+        </div>
+        <div class="stat-card stat-done">
+          <div class="stat-icon"><i class="fa-solid fa-circle-check"></i></div>
+          <div class="stat-info">
+            <span class="stat-num" id="completedCount">0</span>
+            <span class="stat-label">Done</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Filter Tabs -->
+      <div class="filter-tabs">
+        <button class="filter-btn active" data-filter="all">All</button>
+        <button class="filter-btn" data-filter="pending">Pending</button>
+        <button class="filter-btn" data-filter="completed">Completed</button>
+      </div>
+
+      <!-- Task List -->
+      <div class="task-list" id="taskList">
+        <div class="empty-state" id="emptyState">
+          <div class="empty-icon"><i class="fa-regular fa-calendar-xmark"></i></div>
+          <p class="empty-title">No tasks yet</p>
+          <p class="empty-sub">Click "New Task" to get started</p>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ── CALENDAR PANEL ── -->
+    <section class="calendar-panel">
+
+      <!-- Calendar Header -->
+      <div class="cal-header">
+        <button class="cal-nav-btn" id="btnPrev" aria-label="Previous month">
+          <i class="fa-solid fa-chevron-left"></i>
+        </button>
+        <div class="cal-title-group">
+          <h1 class="cal-month-name" id="calMonthName">January</h1>
+          <span class="cal-year" id="calYear">2025</span>
+        </div>
+        <button class="cal-nav-btn" id="btnNext" aria-label="Next month">
+          <i class="fa-solid fa-chevron-right"></i>
+        </button>
+        <button class="cal-today-btn" id="btnToday">Today</button>
+      </div>
+
+      <!-- Day Labels -->
+      <div class="cal-weekdays">
+        <span>Sun</span><span>Mon</span><span>Tue</span>
+        <span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span>
+      </div>
+
+      <!-- Calendar Grid -->
+      <div class="cal-grid" id="calGrid"></div>
+
+      <!-- Selected Day Panel -->
+      <div class="day-panel" id="dayPanel">
+        <div class="day-panel-header">
+          <h3 class="day-panel-date" id="dayPanelDate">Select a day to view tasks</h3>
+          <button class="btn-add-day-task" id="btnAddDayTask" style="display:none;">
+            <i class="fa-solid fa-plus"></i> Add Task
+          </button>
+        </div>
+        <div class="day-task-list" id="dayTaskList">
+          <p class="day-empty">Click any date to view or add tasks.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ══════════ MODAL — ADD / EDIT TASK ══════════ -->
+  <div class="modal-overlay" id="modalOverlay">
+    <div class="modal" id="taskModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-header">
+        <h2 class="modal-title" id="modalTitle">New Task</h2>
+        <button class="modal-close" id="btnCloseModal" aria-label="Close"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <form class="modal-body" id="taskForm" novalidate>
+        <input type="hidden" id="taskId" />
+
+        <div class="form-group">
+          <label for="taskTitle">Task Title <span class="req">*</span></label>
+          <input type="text" id="taskTitle" placeholder="e.g. Complete project report…" autocomplete="off" maxlength="80" />
+          <span class="field-error" id="errTitle"></span>
+        </div>
+
+        <div class="form-group">
+          <label for="taskDesc">Description</label>
+          <textarea id="taskDesc" rows="3" placeholder="Optional details about this task…" maxlength="300"></textarea>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="taskDate">Date <span class="req">*</span></label>
+            <input type="date" id="taskDate" />
+            <span class="field-error" id="errDate"></span>
+          </div>
+          <div class="form-group">
+            <label for="taskPriority">Priority</label>
+            <select id="taskPriority">
+              <option value="low">🟢 Low</option>
+              <option value="medium" selected>🟡 Medium</option>
+              <option value="high">🔴 High</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="taskStatus">Status</label>
+          <select id="taskStatus">
+            <option value="pending">⏳ Pending</option>
+            <option value="completed">✅ Completed</option>
+          </select>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn-cancel" id="btnCancelModal">Cancel</button>
+          <button type="submit" class="btn-save" id="btnSaveTask">
+            <i class="fa-solid fa-floppy-disk"></i> Save Task
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ══════════ CONFIRM DELETE DIALOG ══════════ -->
+  <div class="modal-overlay" id="confirmOverlay">
+    <div class="modal confirm-modal" role="alertdialog" aria-modal="true">
+      <div class="confirm-icon"><i class="fa-solid fa-triangle-exclamation"></i></div>
+      <h3 class="confirm-title">Delete Task?</h3>
+      <p class="confirm-msg">This action cannot be undone.</p>
+      <div class="confirm-actions">
+        <button class="btn-cancel" id="btnCancelDelete">Keep It</button>
+        <button class="btn-delete-confirm" id="btnConfirmDelete">Yes, Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════ TOAST ══════════ -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
